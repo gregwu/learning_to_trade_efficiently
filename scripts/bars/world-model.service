@@ -1,0 +1,23 @@
+# systemd USER service for scripts/bars/serve_indicator.py: the World Model's scores for the rustish chart's
+# "world model" chip (127.0.0.1:8795; the frontend's /rustish/world-model route is its only caller).
+#   install:  cp scripts/bars/world-model.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#             systemctl --user enable --now world-model
+#   status:   systemctl --user status world-model
+#   log:      journalctl --user -u world-model
+# Linger is on for this user, so it starts at boot. CPU only; reads market data, writes none, places no orders.
+[Unit]
+Description=World Model scores for the price chart (127.0.0.1:8795)
+
+[Service]
+Type=simple
+WorkingDirectory=/home/greg/git/fin_ai
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=CUDA_VISIBLE_DEVICES=
+ExecStart=/home/greg/git/fin_ai/.venv/bin/python -W ignore scripts/bars/serve_indicator.py --port 8795
+Restart=always
+RestartSec=10
+MemoryMax=4G
+Nice=5
+
+[Install]
+WantedBy=default.target
